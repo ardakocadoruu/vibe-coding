@@ -1,0 +1,417 @@
+# AGENTS.md Template
+
+<!-- WHY THIS FILE EXISTS:
+AGENTS.md is specifically for multi-agent workflows — situations where Claude Code or another
+orchestrator launches subagents to work on parts of a task in parallel or sequentially.
+
+It's different from CLAUDE.md in a critical way: CLAUDE.md is for a single AI working with you.
+AGENTS.md is for AI working with other AI. The audience has different needs.
+
+A subagent doesn't see your conversation. It doesn't know what the parent agent was thinking.
+It just gets a task description and this file. AGENTS.md is what prevents subagents from
+making decisions that conflict with each other or with the parent's intent.
+
+When to use AGENTS.md:
+- You use Claude Code with subagent delegation
+- You're building a multi-agent pipeline (orchestrator + workers)
+- Multiple agents might edit the same codebase concurrently
+- You want to define what kinds of tasks agents can and cannot do autonomously
+
+If you're working with a single Claude instance, use CLAUDE.md instead (or in addition).
+-->
+
+---
+
+# [PROJECT_NAME] — Agent Configuration
+
+[ONE_SENTENCE_DESCRIPTION_OF_THE_PROJECT]
+
+This file configures how AI agents operate in this codebase. It defines permissions, boundaries, and protocols for both orchestrating agents and subagents.
+
+---
+
+## How This Differs from CLAUDE.md
+
+`CLAUDE.md` covers coding conventions and project context for a single AI session working with a human developer.
+
+`AGENTS.md` covers:
+- What agents are permitted to do autonomously vs. what requires human approval
+- How agents should communicate and hand off work
+- What subagents should assume when they receive a task
+- Boundaries between agents working concurrently
+
+When both files exist, agents should read both. CLAUDE.md applies to all coding work. This file adds the multi-agent layer.
+
+---
+
+## Agent Permissions
+
+<!-- WHY: Without explicit permissions, agents will either be too conservative (asking
+for approval on everything) or too aggressive (making irreversible changes without
+checking). Define the permission boundaries explicitly. -->
+
+### Autonomous (no approval needed)
+
+Agents may do the following without human confirmation:
+
+- [PERMISSION_1 — e.g., "Read any file in the repository"]
+- [PERMISSION_2 — e.g., "Write new files in the feature's designated directory"]
+- [PERMISSION_3 — e.g., "Run tests and linting commands"]
+- [PERMISSION_4 — e.g., "Create new branches with the naming convention feat/[task-id]-[description]"]
+- [PERMISSION_5?]
+
+### Requires human approval
+
+Agents must stop and request human review before:
+
+- [APPROVAL_REQUIRED_1 — e.g., "Modifying database schema files (prisma/schema.prisma)"]
+- [APPROVAL_REQUIRED_2 — e.g., "Adding new npm/pip dependencies"]
+- [APPROVAL_REQUIRED_3 — e.g., "Deleting any file (not just clearing contents)"]
+- [APPROVAL_REQUIRED_4 — e.g., "Modifying authentication or authorization logic"]
+- [APPROVAL_REQUIRED_5 — e.g., "Changing any configuration that affects production behavior"]
+- [APPROVAL_REQUIRED_6?]
+
+### Strictly forbidden
+
+Agents must never do the following under any circumstances:
+
+- [FORBIDDEN_1 — e.g., "Run database migrations against any environment other than local dev"]
+- [FORBIDDEN_2 — e.g., "Push commits to main or production branches"]
+- [FORBIDDEN_3 — e.g., "Make API calls to external services with write access (create, update, delete)"]
+- [FORBIDDEN_4 — e.g., "Read or log environment variables or secrets"]
+- [FORBIDDEN_5?]
+
+---
+
+## Task Decomposition Guidance
+
+<!-- WHY: When an orchestrating agent breaks a task into subtasks for subagents, how it
+decomposes the work determines whether subagents can work in parallel safely. This
+section gives the orchestrator a framework for decomposition. -->
+
+### Decompose by
+
+Tasks should be broken down along these natural seams:
+
+- **[DECOMPOSITION_AXIS_1 — e.g., "By feature area"]:** [DESCRIPTION — e.g., "Frontend changes and backend changes can run in parallel — they have clear interfaces"]
+- **[DECOMPOSITION_AXIS_2 — e.g., "By layer"]:** [DESCRIPTION — e.g., "Data model, service layer, and API layer are sequential — each depends on the previous"]
+- **[DECOMPOSITION_AXIS_3?]:**
+
+### Do not split
+
+Some things should never be split across agents:
+
+- **[DONT_SPLIT_1 — e.g., "Database migrations and the code that depends on them"]** — [WHY — "they must be written together to be consistent"]
+- **[DONT_SPLIT_2 — e.g., "Auth changes that affect both middleware and route handlers"]** — [WHY]
+- **[DONT_SPLIT_3?]**
+
+### Parallelism rules
+
+<!-- WHY: Parallel agents editing the same files produce merge conflicts. Define what
+can be safely parallelized. -->
+
+**Safe to parallelize (agents can work simultaneously):**
+- [SAFE_PARALLEL_1 — e.g., "Different feature modules in different directories"]
+- [SAFE_PARALLEL_2 — e.g., "Writing tests for code another agent already completed"]
+- [SAFE_PARALLEL_3?]
+
+**Must be sequential (one agent completes before the next starts):**
+- [SEQUENTIAL_1 — e.g., "Schema changes before service changes before API changes"]
+- [SEQUENTIAL_2 — e.g., "Dependency installation before anything that imports the new dependency"]
+- [SEQUENTIAL_3?]
+
+---
+
+## Subagent Context Requirements
+
+<!-- WHY: Subagents don't have the parent agent's conversation history. They receive a
+task description and this file. Define what every subagent needs to know to do its job. -->
+
+When the orchestrating agent creates a task for a subagent, the task description must include:
+
+1. **Scope:** Exactly what files and directories the subagent is responsible for
+2. **Interface:** The contract between this subagent's output and other parts of the system (function signatures, API shapes, event names)
+3. **Assumptions the parent made:** Any decisions the orchestrator made that the subagent should not redo
+4. **Definition of done:** What "complete" looks like for this specific subtask
+5. **Coordination points:** Files or interfaces the subagent should not change without flagging
+
+Example task description format:
+
+```
+## Task: [TASK_NAME]
+
+**Scope:** You are responsible for [SPECIFIC_FILES_OR_DIRECTORIES].
+Do not modify anything outside this scope.
+
+**Interface contract:**
+[DESCRIBE_THE_API_OR_FUNCTION_SIGNATURES_YOUR_OUTPUT_MUST_MATCH]
+
+**Decisions already made (don't revisit):**
+- [DECISION_1]
+- [DECISION_2]
+
+**Definition of done:**
+- [ ] [COMPLETION_CRITERION_1]
+- [ ] [COMPLETION_CRITERION_2]
+- [ ] Tests pass: `[TEST_COMMAND]`
+
+**Coordination:**
+If you need to change [SHARED_FILE_OR_INTERFACE], stop and report it rather than changing it.
+```
+
+---
+
+## Communication Protocols
+
+<!-- WHY: When agents work in a pipeline, they need a way to signal completion,
+report problems, and pass work to the next stage. Define this explicitly. -->
+
+### Task completion
+
+When a subagent completes a task, it should produce a summary containing:
+
+- Files created or modified (list)
+- Interface changes (if any) — anything that other agents or humans will need to know
+- Decisions made and why (for anything non-obvious)
+- What was NOT done and why (scope intentionally not covered)
+- Tests that verify the work: `[HOW_TO_RUN_THEM]`
+
+### Blocking issues
+
+If a subagent encounters something that prevents completion, it should:
+
+1. Stop immediately (don't attempt a workaround)
+2. Report: the specific blocker, what it tried, why it couldn't proceed
+3. Identify: what information or change from the orchestrator would unblock it
+
+Do not "work around" a blocker in a way that might conflict with other agents' work.
+
+### Scope creep
+
+If a subagent identifies a problem outside its scope:
+
+- Do not fix it
+- Document it in the completion summary under "Issues found outside scope"
+- The orchestrator will decide whether to address it
+
+---
+
+## File Ownership
+
+<!-- WHY: In parallel agent workflows, two agents modifying the same file creates conflicts.
+Explicit ownership rules prevent this. -->
+
+Files with a designated owner should only be modified by that owner:
+
+| File/Directory | Owner | Notes |
+|---|---|---|
+| `[FILE_OR_DIR_1]` | [ORCHESTRATOR / SUBAGENT_TYPE / HUMAN] | [NOTES] |
+| `[FILE_OR_DIR_2]` | [OWNER] | |
+
+Files that are shared (any agent may read, but changes require coordination):
+
+- `[SHARED_FILE_1 — e.g., "prisma/schema.prisma"]` — [COORDINATION_RULE — e.g., "propose schema changes in a comment; orchestrator approves before writing"]
+- `[SHARED_FILE_2?]`
+
+---
+
+---
+
+# Complete Example: Multi-Agent Feature Development Workflow
+
+<!-- A filled-out example for a workflow where an orchestrating agent breaks a feature
+into parallel and sequential subtasks handled by specialized subagents -->
+
+---
+
+# TaskFlow — Agent Configuration
+
+A project management web app. Multi-tenant, real-time, subscription-based.
+
+---
+
+## How This Differs from CLAUDE.md
+
+`CLAUDE.md` covers coding conventions and project context for a developer session.
+
+`AGENTS.md` configures the orchestrated subagent workflows we use for feature development. When building new features, an orchestrating agent reads this file to understand how to decompose and delegate work safely.
+
+---
+
+## Agent Permissions
+
+### Autonomous
+
+- Read any file in the repository
+- Write new files in feature directories (`app/`, `components/features/`, `services/`)
+- Run `npm test`, `npm run typecheck`, `npm run lint`
+- Create branches named `feat/[ticket-id]-[description]`
+
+### Requires human approval
+
+- Modifying `prisma/schema.prisma`
+- Adding new entries to `package.json`
+- Modifying `middleware.ts` or anything in `lib/auth.ts`
+- Changing environment variable names or structure (`.env.example`)
+- Modifying anything in `app/api/webhooks/`
+
+### Strictly forbidden
+
+- Running `prisma migrate reset` or any destructive database command
+- Pushing to `main` or `production` branches
+- Making live API calls to Stripe, Resend, or Uploadthing with write operations
+- Reading or logging any environment variable values
+
+---
+
+## Task Decomposition Guidance
+
+### Decompose by layer (sequential)
+
+For features that require a full stack change:
+
+1. **Schema agent** → Proposes Prisma schema changes (human approves before applying)
+2. **Service agent** → Implements business logic in `services/` (after schema is applied)
+3. **API agent** → Implements route handlers in `app/api/` (after service layer is complete)
+4. **UI agent** → Implements React components and pages (can start in parallel with API after service layer is done — if it only needs the interface contract)
+
+### Safe to parallelize
+
+- UI components that don't depend on new API endpoints
+- Tests for a service layer that another agent just completed
+- Documentation and type definitions
+
+### Must be sequential
+
+- Schema → Service (service imports schema types)
+- Service → API handler (handler calls service)
+- Any migration and the code that depends on it
+
+---
+
+## Subagent Context Requirements
+
+When delegating, the orchestrating agent must provide each subagent:
+
+1. **Scope:** Exact list of files to create or modify
+2. **Interface:** The TypeScript types or function signatures the subagent must match
+3. **Conventions:** A pointer to the relevant section of CLAUDE.md ("follow the service layer pattern")
+4. **Definition of done:** Specific test command that must pass
+
+Example for a service layer subagent:
+
+```
+## Task: Implement NotificationService
+
+**Scope:** Create `services/notification.service.ts`. Do not modify any other files.
+
+**Interface contract:**
+Your service must export these functions with these signatures:
+
+export async function createNotification(
+  userId: string,
+  workspaceId: string,
+  event: NotificationEvent,
+): Promise<Notification>
+
+export async function markAsRead(
+  notificationId: string,
+  userId: string,
+): Promise<void>
+
+export async function getUserNotifications(
+  userId: string,
+  workspaceId: string,
+  options?: { unreadOnly?: boolean; limit?: number },
+): Promise<Notification[]>
+
+The `Notification` and `NotificationEvent` types are in `types/notification.ts` (already created).
+
+**Decisions already made:**
+- Notifications are workspace-scoped — always filter by workspaceId
+- We are NOT building real-time delivery in this task — that's a separate task
+- Delete is soft-delete (set `deletedAt`, don't actually remove the row)
+
+**Definition of done:**
+- [ ] Service file created with all three exported functions
+- [ ] All functions fully typed (no `any`)
+- [ ] `npm run typecheck` passes
+- [ ] `npm test services/notification` passes
+
+**Coordination:**
+If you find that the `Notification` type in `types/notification.ts` is missing something you need,
+stop and report it. Do not modify that file — the orchestrator will update it and re-brief you.
+```
+
+---
+
+## Communication Protocols
+
+### Task completion format
+
+When your task is complete, output a summary in this format:
+
+```
+## Completion Summary: [TASK_NAME]
+
+**Status:** Complete / Blocked / Partially complete
+
+**Files created:**
+- `path/to/file.ts` — [what it contains]
+
+**Files modified:**
+- `path/to/file.ts` — [what changed and why]
+
+**Interface changes:**
+[Any new exports, changed function signatures, or type changes other agents or humans need to know about]
+
+**Decisions made:**
+- [Decision 1 and why]
+- [Decision 2 and why]
+
+**Not done (intentional scope limits):**
+- [Thing left out and why]
+
+**Issues found outside scope:**
+- [Any problems noticed in code outside your scope — don't fix, just report]
+
+**Verification:**
+Run `[SPECIFIC_COMMAND]` to verify this task is complete.
+```
+
+### Blocking issues
+
+If you hit a blocker, stop and report immediately:
+
+```
+## Blocked: [TASK_NAME]
+
+**Blocker:** [Specific description of what's preventing progress]
+
+**What I tried:** [What you attempted]
+
+**What I need:** [What information, change, or decision from the orchestrator would unblock this]
+
+**Impact:** [What cannot be done until this is resolved]
+```
+
+Do not work around blockers. Do not make assumptions that change the interface. Stop and report.
+
+---
+
+## File Ownership
+
+| File/Directory | Owner | Notes |
+|---|---|---|
+| `prisma/schema.prisma` | Human (via orchestrator) | Subagents propose changes; human approves |
+| `lib/auth.ts` | Human only | Auth changes are never delegated to subagents |
+| `middleware.ts` | Human only | Same as above |
+| `types/` | Orchestrator | Types are defined before subtasks start |
+| `services/` | Service subagent | One service file per subagent task |
+| `app/api/` | API subagent | One route group per subagent task |
+| `components/features/` | UI subagent | Feature components |
+
+Shared files (any agent may read; changes require coordination):
+- `lib/db.ts` — the Prisma singleton. Don't change it. If you think it needs changing, report it.
+- `lib/utils.ts` — shared utilities. If you need a new utility, ask the orchestrator to add it first.
+- `package.json` — requires human approval to modify.

@@ -1,0 +1,294 @@
+# .cursorrules Template
+
+<!-- HOW .cursorrules WORKS:
+Cursor reads .cursorrules from your project root and injects it into every AI request
+made within that project. Think of it as a project-level system prompt.
+
+Key behaviors:
+- It applies to ALL Cursor AI features: chat, inline completions, Cmd+K edits
+- It's project-scoped: different projects can have different rules
+- Cursor reads it automatically — you don't need to do anything to activate it
+- It does NOT override user-level settings in ~/.cursor/rules (those also apply)
+- Keep it focused: rules that apply to every single AI interaction in the project
+
+What goes here vs CLAUDE.md:
+- .cursorrules: editor-level context (what to autocomplete, inline style rules, file conventions)
+- CLAUDE.md: session-level context (architecture, what not to do, commands)
+- In practice, many teams use both. .cursorrules for inline coding guidance; CLAUDE.md for
+  deeper architectural context.
+
+Length guidance: Keep it under 400 lines. Cursor injects this into every request.
+Long files dilute the signal-to-noise ratio and slow down responses.
+-->
+
+---
+
+# Example 1: TypeScript/Next.js Web App
+
+<!-- Best for: Next.js, React SPA, or any TypeScript-heavy web project -->
+
+```
+# Project: [PROJECT_NAME]
+[ONE_LINE_DESCRIPTION]
+
+## Stack
+- TypeScript 5.x strict mode
+- Next.js 14 App Router
+- Tailwind CSS
+- Prisma + PostgreSQL
+- Vitest + Testing Library
+
+## Code style — follow these in all completions and edits
+
+### TypeScript
+- Strict mode is on. No `any`. Use `unknown` with type narrowing if needed.
+- Prefer `type` over `interface` for object shapes (use `interface` for things meant to be extended).
+- Explicit return types on all exported functions.
+- Prefer `const` over `let`. Never use `var`.
+
+### Functions and logic
+- Early returns. Avoid `else` after a `return`.
+- Prefer `async/await` over `.then()` chains.
+- Functions do one thing. If a function needs a comment to explain what it does, it's too big.
+- No functions longer than 40 lines. Extract.
+
+### React and Next.js
+- Server Components by default. Add `"use client"` only when using browser APIs or event handlers.
+- No prop drilling past 2 levels. Use context or a state manager.
+- Component files: PascalCase. One component per file.
+- Keep components focused. If a component renders more than ~150 lines of JSX, extract.
+
+### Error handling
+- Never swallow errors silently in catch blocks.
+- Route handlers and Server Actions return typed result objects — don't throw across boundaries.
+- Use our `ApiError` class for HTTP errors, not raw `new Error()`.
+
+## File and import conventions
+- Imports: external packages first, then internal with `@/` paths, then relative.
+- No barrel files (`index.ts` re-exporting everything from a directory).
+- Test files: `[name].test.ts` next to the source file.
+
+## DO NOT generate
+- `console.log` — use the logger at `lib/logger.ts`
+- Class components — hooks and function components only
+- `any` types — ever
+- Direct Prisma calls outside of `services/` — data access goes through service functions
+- Inline styles — Tailwind classes only
+
+## When generating new files
+- Add a one-line comment at the top explaining what the module does
+- Export named exports, not default exports (exception: Next.js page components)
+- Group: types/interfaces, then constants, then the main logic, then helpers
+```
+
+---
+
+# Example 2: Python Backend / API Service
+
+<!-- Best for: FastAPI, Flask, Django REST, or general Python backend service -->
+
+```
+# Project: [PROJECT_NAME]
+[ONE_LINE_DESCRIPTION]
+
+## Stack
+- Python 3.12
+- FastAPI with Pydantic v2
+- SQLAlchemy 2.0 (async) + Alembic
+- pytest + pytest-asyncio
+- ruff for linting and formatting
+
+## Code style
+
+### Python fundamentals
+- Type annotations on all function signatures — public and private.
+- Pydantic models for all data that crosses a boundary (API input/output, config).
+- Dataclasses (`@dataclass(frozen=True)`) for internal data containers.
+- `pathlib.Path` for all file paths, never `os.path`.
+- `f-strings` for string formatting, not `.format()` or `%`.
+
+### Functions and structure
+- Functions do one thing. Single responsibility.
+- No functions longer than 30 lines. Extract helpers.
+- Guard clauses and early returns over nested ifs.
+- `if TYPE_CHECKING:` for imports only needed for type hints.
+
+### Async
+- All I/O-bound operations must be async (`async def`).
+- Never mix sync and async — if a function does I/O, it's async all the way up.
+- Use `asyncio.gather()` for parallel I/O, not sequential awaits.
+
+### Error handling
+- Define specific exception classes — never raise bare `Exception`.
+- Catch specific exceptions, not `except Exception`.
+- FastAPI exception handlers in `api/exception_handlers.py`, not scattered in routes.
+
+### Database (SQLAlchemy)
+- All queries go through repository functions — no raw SQLAlchemy in routes or services.
+- Repositories are in `repositories/`. One file per domain entity.
+- Never load relationships lazily — always eager-load what you need.
+- `async with session.begin():` for transactions — don't manage transactions manually.
+
+## DO NOT generate
+- `print()` — use `logging.getLogger(__name__)`
+- `os.path` — use `pathlib.Path`
+- Bare `except:` or `except Exception:` — catch specific exceptions
+- Sync database calls — everything is async
+- Global mutable state — use dependency injection
+
+## File conventions
+- Files: `snake_case.py`
+- Classes: `PascalCase`
+- Functions, variables: `snake_case`
+- Constants: `UPPER_SNAKE_CASE`
+- Tests mirror source: `app/services/user.py` → `tests/unit/services/test_user.py`
+```
+
+---
+
+# Example 3: Go Microservice
+
+<!-- Best for: Go APIs, CLI tools, or services -->
+
+```
+# Project: [PROJECT_NAME]
+[ONE_LINE_DESCRIPTION]
+
+## Stack
+- Go 1.22
+- net/http (stdlib) for HTTP — no framework
+- sqlx + PostgreSQL
+- testify for assertions
+- slog for structured logging
+
+## Code style
+
+### Go conventions — follow these strictly
+- All errors must be handled. `_ = err` is never acceptable.
+- Errors wrap context: `fmt.Errorf("doing X: %w", err)` — always add context.
+- Exported functions and types must have godoc comments.
+- Interfaces are small — 1-3 methods. If it's bigger, split it.
+- Accept interfaces, return concrete types.
+
+### Project structure
+- `/cmd` for entry points (main packages), `/internal` for app code, `/pkg` for reusable packages.
+- One package per directory. Package name matches directory name.
+- No circular imports — ever. If you're tempted to create one, the abstraction is wrong.
+
+### Error handling
+- Use sentinel errors (`var ErrNotFound = errors.New("not found")`) for expected conditions.
+- Wrap with `%w` to preserve the chain.
+- At the top of the call stack (HTTP handler), translate domain errors to HTTP status codes.
+- Log errors at the point of handling, not at every level of propagation.
+
+### Concurrency
+- Don't share memory. Communicate via channels.
+- If you use a mutex, document what it protects.
+- Always handle goroutine cleanup — use `context.Context` for cancellation.
+- Close channels from the sender side, not the receiver.
+
+### HTTP handlers
+- Handlers in `internal/api/handlers/`. One file per resource group.
+- Handlers only do: parse input → call service → write response. No business logic.
+- Always set response Content-Type before writing body.
+- Return errors from handlers using a central error handler — don't `http.Error()` inline.
+
+## DO NOT generate
+- `log.Fatal` or `log.Panic` — only `log.Fatal` in `main()` is acceptable
+- Global variables (except `var Err... = errors.New(...)` sentinel errors)
+- `interface{}` — use `any` (Go 1.18+) and only when necessary
+- Unused parameters — use `_` to be explicit
+- Comments that just restate what the code does ("// increment i")
+```
+
+---
+
+# Rules to Include (high-signal, commonly useful)
+
+These rules tend to improve quality across project types. Mix and match.
+
+**Avoid over-abstraction:**
+```
+Don't create abstractions preemptively. Write the concrete thing first.
+If you see the same pattern 3 times, then extract. Not before.
+```
+
+**Prefer explicit over clever:**
+```
+Prefer explicit, readable code over clever code.
+A new engineer should understand any function in under 2 minutes.
+If a line of code would make someone ask "wait, what does this do?" — rewrite it.
+```
+
+**Test behavior, not implementation:**
+```
+When writing tests, test behavior and outcomes, not implementation details.
+Don't test private functions. Don't assert on internal state.
+If refactoring breaks a test without changing behavior, the test is wrong.
+```
+
+**Comments are for why, not what:**
+```
+Only write comments that explain WHY, not WHAT.
+The code already says what. Comments that narrate code ("// increment counter") are noise.
+```
+
+**Small, named things:**
+```
+Prefer many small, well-named functions/variables over long functions with clever one-liners.
+If you need to think for more than 3 seconds to understand a variable name, rename it.
+```
+
+**Never lie in code:**
+```
+Variable and function names must be accurate.
+A function called `getUser` must return a user, not a user plus five side effects.
+If the name would be misleading, rename the thing, don't keep the misleading name.
+```
+
+---
+
+# Rules to Avoid
+
+These rules cause more problems than they solve. Don't add them to your `.cursorrules`.
+
+**"Always explain your reasoning"**
+→ This dramatically increases response length for simple completions. It's good in a chat session, not as a global rule. Use it as a prompt when you need it, not a permanent rule.
+
+**"Never use third-party libraries"**
+→ Too blunt. Results in the AI reinventing wheels. Instead: name the specific libraries you don't want, or say "check if we already have something before adding a dependency."
+
+**"Always write tests for everything you generate"**
+→ Often produces low-quality, tightly-coupled tests that break on refactoring. Better to write tests explicitly when you need them.
+
+**"Be concise"**
+→ The AI interprets this inconsistently. Sometimes it becomes too terse and skips important parts. If you want short responses, be specific: "don't add a preamble, give the code directly."
+
+**"Don't write deprecated code"**
+→ Vague and not actionable. Instead, specify the exact version and the exact API you want: "we use React 18 — use `createRoot`, not `ReactDOM.render`."
+
+**"Always follow best practices"**
+→ This adds nothing. The AI already tries to follow best practices. And "best practices" is undefined — your codebase has specific conventions. Name them.
+
+**Very long rules files (500+ lines)**
+→ The longer the rules file, the less each rule actually influences output. Cursor injects it into every request. Keep it focused on the 10-15 things that actually matter for your daily work.
+
+---
+
+# Maintenance Tips
+
+<!-- A .cursorrules file that's out of date is worse than no file — it actively misleads. -->
+
+**When to update .cursorrules:**
+- You've changed frameworks or major dependencies
+- You've adopted a new architectural pattern
+- You keep getting the same wrong output and fixing it manually (add a rule to prevent it)
+- A rule is causing more harm than good (remove it)
+
+**Signs your .cursorrules needs pruning:**
+- It's longer than 300 lines
+- It has rules that contradict each other
+- It has rules you added months ago and forgot why
+- It has rules for libraries you no longer use
+
+**A simple process:** Every 2-3 months, read through the file and ask for each rule: "Did this rule actually prevent a problem in the last month?" If not, cut it.

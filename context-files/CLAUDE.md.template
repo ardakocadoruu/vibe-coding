@@ -1,0 +1,528 @@
+# CLAUDE.md Template
+
+<!-- WHY THIS FILE EXISTS:
+CLAUDE.md is read by Claude at the start of every session (when using Claude Code or the API
+with system prompts). It's your one chance to front-load everything Claude needs to work
+correctly in your specific project.
+
+Good CLAUDE.md files are:
+- Specific (concrete rules, not vague principles)
+- Constraint-forward (the "don't do this" section saves more time than anything else)
+- Honest about the codebase's quirks
+- Short enough to actually be maintained
+
+Bad CLAUDE.md files are:
+- Long wikis Claude will ignore
+- So generic they apply to any project
+- Full of aspirational conventions that aren't actually followed
+-->
+
+---
+
+# [PROJECT_NAME]
+
+<!-- WHY: One-sentence description of the project. Sets context immediately. -->
+[ONE_SENTENCE_DESCRIPTION_OF_WHAT_THIS_IS_AND_WHO_IT'S_FOR]
+
+---
+
+## Tech Stack
+
+<!-- WHY: Claude needs to know what libraries and frameworks are in play to use correct
+APIs, patterns, and syntax. Always specify versions for anything where APIs change. -->
+
+- **Language:** [LANGUAGE + VERSION — e.g., TypeScript 5.3 strict mode]
+- **Runtime:** [RUNTIME — e.g., Node.js 20, Python 3.12, Go 1.22]
+- **Framework:** [FRAMEWORK + VERSION]
+- **Database:** [DATABASE + ORM/CLIENT — e.g., PostgreSQL via Prisma 5.x]
+- **Testing:** [TEST_FRAMEWORK — e.g., Jest 29 + Testing Library]
+- **Styling:** [STYLING_APPROACH — e.g., Tailwind CSS 3, CSS Modules]
+- **Build/Bundler:** [BUILD_TOOL — e.g., Vite, Next.js App Router, esbuild]
+- **Auth:** [AUTH_APPROACH?]
+- **Deployment:** [WHERE_IT_RUNS — e.g., Vercel, Fly.io, AWS Lambda]
+
+Other key dependencies:
+- [DEPENDENCY + WHY_IT_EXISTS — e.g., "zod — runtime validation for all user inputs"]
+- [DEPENDENCY?]
+
+---
+
+## Project Structure
+
+<!-- WHY: Prevents Claude from putting files in wrong places or creating new directories
+for things that already have a home. -->
+
+```
+[PASTE_RELEVANT_DIRECTORY_TREE]
+```
+
+Key directories:
+- `[DIR_1]/` — [WHAT_GOES_HERE]
+- `[DIR_2]/` — [WHAT_GOES_HERE]
+- `[DIR_3]/` — [WHAT_GOES_HERE]
+
+---
+
+## Development Conventions
+
+<!-- WHY: These are the rules that actually govern the codebase — not aspirational style
+guides, but the conventions a new engineer would need to understand to write code that
+doesn't get rejected in review. -->
+
+### Naming
+
+- [NAMING_RULE_1 — e.g., "Files: kebab-case.ts. Exports: PascalCase for classes/components, camelCase for functions"]
+- [NAMING_RULE_2 — e.g., "Database: snake_case for table and column names"]
+- [NAMING_RULE_3?]
+
+### Code style
+
+- [STYLE_RULE_1 — e.g., "We use early returns — avoid else branches after a return"]
+- [STYLE_RULE_2 — e.g., "Error handling: throw typed errors, never reject promises with strings"]
+- [STYLE_RULE_3 — e.g., "No any types — use unknown with type narrowing"]
+- [STYLE_RULE_4?]
+
+### File conventions
+
+- [FILE_CONVENTION_1 — e.g., "Each module exports from an index.ts — no barrel files for components"]
+- [FILE_CONVENTION_2 — e.g., "Test files live next to the source file: foo.ts → foo.test.ts"]
+- [FILE_CONVENTION_3?]
+
+### Patterns we use
+
+<!-- WHY: Describe the patterns that a reasonable engineer would make a different choice
+about without this guidance. -->
+
+- [PATTERN_1 — e.g., "Service layer: all business logic in /services, never in route handlers"]
+- [PATTERN_2 — e.g., "All database queries go through repository functions, never inline Prisma calls in services"]
+- [PATTERN_3 — e.g., "React: no class components, no prop drilling past 2 levels — use context or state manager"]
+- [PATTERN_4?]
+
+---
+
+## DO NOT Do These Things
+
+<!-- WHY: This is the most valuable section. These are the mistakes that are easy to make,
+look plausible, and cause real problems. Enumerate them explicitly.
+
+Specific "don't do this" rules save more time than all the "do this" rules combined.
+-->
+
+- **[DONT_1]** — [WHY — e.g., "Don't add new npm packages without checking if we already have something that does it — we have a policy of minimal dependencies"]
+- **[DONT_2]** — [WHY — e.g., "Don't use console.log for debugging — use our logger from lib/logger.ts which handles structured output"]
+- **[DONT_3]** — [WHY — e.g., "Don't write raw SQL — use Prisma. We have a strict migration process and raw SQL bypasses it"]
+- **[DONT_4]** — [WHY — e.g., "Don't add try/catch in route handlers — we have an asyncHandler wrapper that catches and formats errors consistently"]
+- **[DONT_5]** — [WHY — e.g., "Don't use any — we run with strict TypeScript. If you don't know the type, use unknown and narrow it"]
+- **[DONT_6?]**
+
+---
+
+## Common Commands
+
+<!-- WHY: Claude often needs to know how to run things to complete a task. Wrong commands
+waste time and can cause irreversible actions. List exact commands. -->
+
+```bash
+# Development
+[START_DEV_COMMAND — e.g., npm run dev]
+
+# Tests
+[RUN_ALL_TESTS — e.g., npm test]
+[RUN_SPECIFIC_TEST — e.g., npm test -- --testPathPattern=auth]
+
+# Build
+[BUILD_COMMAND — e.g., npm run build]
+
+# Lint / type-check
+[LINT_COMMAND — e.g., npm run lint]
+[TYPECHECK_COMMAND — e.g., npm run typecheck]
+
+# Database
+[DB_MIGRATE — e.g., npx prisma migrate dev]
+[DB_SEED — e.g., npm run db:seed]
+```
+
+<!-- WHY: Any command that could have irreversible side effects in dev. -->
+**Careful with:**
+- `[DANGEROUS_COMMAND]` — [WHY IT'S DANGEROUS]
+
+---
+
+## Architecture Notes
+
+<!-- WHY: Decisions that aren't obvious from the code, that Claude would be likely to
+undo or work around without understanding them. -->
+
+### [ARCHITECTURAL_DECISION_1 — e.g., "Authentication flow"]
+
+[EXPLAIN_THE_DECISION_AND_WHY_IT_WAS_MADE]
+
+### [ARCHITECTURAL_DECISION_2?]
+
+[EXPLANATION]
+
+### Known technical debt
+
+<!-- WHY: So Claude doesn't "fix" things that are intentionally deferred, or file bugs
+on things you already know about. -->
+
+- [TECH_DEBT_ITEM_1 — e.g., "The UserService does too much. We know. Don't refactor it without a dedicated task."]
+- [TECH_DEBT_ITEM_2?]
+
+---
+
+## External Services and APIs
+
+<!-- WHY: Prevents Claude from guessing at API structure, generating outdated SDK calls,
+or inventing endpoints. -->
+
+| Service | Purpose | Notes |
+|---------|---------|-------|
+| [SERVICE_1] | [PURPOSE] | [NOTES — e.g., "SDK version 4.x — breaking changes from v3"] |
+| [SERVICE_2?] | | |
+
+API keys are stored in: [WHERE — e.g., ".env.local — see .env.example for required variables"]
+
+---
+
+---
+
+# Complete Example 1: Next.js Web App
+
+<!-- A filled-out example of the template above for a Next.js SaaS application -->
+
+---
+
+# Hatch
+
+A multi-tenant project management tool. Teams create workspaces, invite members, and manage tasks. Built as a SaaS product.
+
+---
+
+## Tech Stack
+
+- **Language:** TypeScript 5.3, strict mode
+- **Runtime:** Node.js 20
+- **Framework:** Next.js 14 with App Router
+- **Database:** PostgreSQL via Prisma 5.8
+- **Testing:** Vitest + Testing Library
+- **Styling:** Tailwind CSS 3.4
+- **Build/Bundler:** Next.js built-in (Turbopack in dev)
+- **Auth:** NextAuth.js v5 (beta) — session stored in a JWT cookie
+- **Deployment:** Vercel (preview + production branches)
+
+Other key dependencies:
+- `zod` — runtime validation for all user inputs (both client and server)
+- `@tanstack/react-query` — all client-side data fetching
+- `resend` — transactional email (welcome, invite, notifications)
+- `uploadthing` — file uploads (avatars, attachments)
+
+---
+
+## Project Structure
+
+```
+hatch/
+├── app/                    # Next.js App Router pages and layouts
+│   ├── (auth)/             # Auth pages: login, signup, reset password
+│   ├── (dashboard)/        # Authenticated app: wrapped in session check
+│   │   ├── [workspaceSlug]/
+│   │   │   ├── projects/
+│   │   │   └── settings/
+│   │   └── layout.tsx
+│   └── api/                # API Route Handlers
+│       ├── auth/
+│       └── webhooks/
+├── components/             # Shared React components
+│   ├── ui/                 # Base UI primitives (shadcn-based)
+│   └── features/           # Feature-specific components
+├── lib/                    # Shared utilities and singletons
+│   ├── db.ts               # Prisma client singleton
+│   ├── auth.ts             # NextAuth config
+│   └── validations/        # Zod schemas
+├── services/               # Business logic (no framework imports)
+│   ├── workspace.service.ts
+│   ├── project.service.ts
+│   └── task.service.ts
+├── prisma/
+│   ├── schema.prisma
+│   └── migrations/
+└── tests/
+    ├── unit/
+    └── integration/
+```
+
+Key directories:
+- `services/` — all business logic lives here, no Next.js/React imports allowed
+- `app/api/` — thin route handlers that validate input and call services
+- `lib/validations/` — shared Zod schemas used on both client and server
+
+---
+
+## Development Conventions
+
+### Naming
+
+- Files: `kebab-case.ts`, `kebab-case.tsx`
+- React components: `PascalCase` (both file and export)
+- Services, utilities: `camelCase` named exports
+- Database: `snake_case` table and column names
+- Zod schemas: suffix with `Schema` (e.g., `createWorkspaceSchema`)
+- React Query hooks: prefix with `use` (e.g., `useWorkspaces`)
+
+### Code style
+
+- Early returns — avoid `else` after a return statement
+- TypeScript: no `any`. If you genuinely don't know the type, use `unknown` with narrowing.
+- Async/await everywhere — no `.then()` chains
+- Zod validates all inputs that cross a trust boundary (API inputs, URL params, form data)
+- Server Actions and Route Handlers always return typed responses using our `ApiResponse<T>` wrapper
+
+### File conventions
+
+- Server components by default; add `"use client"` only when you need browser APIs or event handlers
+- Route handlers: one file per HTTP method group (`route.ts` contains `GET`, `POST`, etc.)
+- Service files: one service class per domain entity
+- Test files live in `tests/` mirroring the source structure
+
+### Patterns we use
+
+- **Data fetching:** Server components fetch directly via service functions. Client components use React Query with custom hooks in `lib/hooks/`.
+- **Auth context:** The current user and workspace are passed down via React context set up in the dashboard layout. Don't fetch them again inside components.
+- **Multi-tenancy:** Every database query that involves workspace data must include `workspaceId: workspace.id` in the where clause. This is a security boundary.
+- **Error handling:** Server Actions return `{ success: true, data: T }` or `{ success: false, error: string }`. Route handlers use our `createApiHandler` wrapper.
+
+---
+
+## DO NOT Do These Things
+
+- **Don't use `prisma` directly in route handlers or components** — all database access goes through a service function. This keeps business logic testable.
+- **Don't add new npm packages without checking** — we have a package approval policy. Check if we already have something that does it first.
+- **Don't fetch the current user inside a component** — it's in the auth context (`useAuth()`). Fetching it again creates waterfall requests.
+- **Don't write raw SQL** — use Prisma. If Prisma can't express something, ask before reaching for `$queryRaw`.
+- **Don't use `console.log`** — use the logger at `lib/logger.ts`. It handles structured logging and strips from production builds.
+- **Don't add `"use client"` to things that don't need it** — keep the server component default. If you think you need it, double-check.
+- **Don't bypass the `workspaceId` filter on database queries** — this is the multi-tenancy boundary. It's not optional.
+- **Don't use Next.js `redirect()` inside a try/catch** — it throws an error internally, so it'll be caught. Call it outside the try block.
+
+---
+
+## Common Commands
+
+```bash
+# Development
+npm run dev                          # Starts Next.js dev server (Turbopack)
+
+# Tests
+npm test                             # Run all tests
+npm test -- tests/unit/workspace     # Run a specific test file/directory
+npm run test:watch                   # Watch mode
+
+# Build
+npm run build                        # Production build
+npm run start                        # Start production build locally
+
+# Lint / type-check
+npm run lint                         # ESLint
+npm run typecheck                    # tsc --noEmit
+
+# Database
+npx prisma migrate dev               # Apply and create migrations
+npx prisma migrate reset             # Reset and re-seed dev DB (destructive!)
+npx prisma studio                    # Open Prisma Studio GUI
+npm run db:seed                      # Seed dev database with sample data
+npx prisma generate                  # Regenerate Prisma client after schema changes
+```
+
+**Careful with:**
+- `npx prisma migrate reset` — destroys all local data and re-seeds. Don't run in anything except local dev.
+
+---
+
+## Architecture Notes
+
+### Authentication flow
+
+NextAuth handles sessions with a JWT cookie. On each App Router request, the session is validated in middleware (`middleware.ts`) and the user is attached to the request context. The dashboard layout fetches the full user profile once and stores it in context — components read from context, not from another database fetch.
+
+### Workspace resolution
+
+The `[workspaceSlug]` URL parameter is resolved to a workspace ID in the layout segment. If the slug doesn't exist or the user doesn't have access, the layout redirects to `/`. This means by the time any page or component renders, `workspace.id` is guaranteed to be valid and accessible.
+
+### Known technical debt
+
+- `WorkspaceService` handles both workspace management and member management. These should be split. Don't add more to it — split it off into a `MemberService` when you're working in that area.
+- Email templates are raw HTML strings in `lib/email/templates/`. We want to move to React Email but haven't yet.
+
+---
+
+## External Services
+
+| Service | Purpose | Notes |
+|---------|---------|-------|
+| Stripe | Subscriptions and billing | Webhooks handled at `/api/webhooks/stripe`. SDK v14.x |
+| Resend | Transactional email | `resend` npm package. API key in `RESEND_API_KEY` |
+| Uploadthing | File uploads | v6.x — v5 API is different |
+
+API keys are stored in `.env.local` — see `.env.example` for required variables.
+
+---
+
+---
+
+# Complete Example 2: Python CLI Tool
+
+<!-- A filled-out example for a Python command-line tool -->
+
+---
+
+# Vessel
+
+A CLI tool for syncing environment variables between `.env` files and secret managers (AWS Secrets Manager, HashiCorp Vault, 1Password). Used by developers to manage secrets across environments without copy-pasting.
+
+---
+
+## Tech Stack
+
+- **Language:** Python 3.12
+- **Runtime:** Python — no web framework
+- **CLI Framework:** Typer (built on Click) — see `vessel/cli/`
+- **HTTP client:** httpx (async) for API calls
+- **Testing:** pytest + pytest-asyncio
+- **Packaging:** pyproject.toml, hatch for building
+- **Type checking:** mypy in strict mode
+- **Linting:** ruff
+
+---
+
+## Project Structure
+
+```
+vessel/
+├── vessel/
+│   ├── __init__.py
+│   ├── cli/                    # Typer CLI commands
+│   │   ├── __init__.py
+│   │   ├── sync.py
+│   │   ├── push.py
+│   │   └── pull.py
+│   ├── adapters/               # One file per secret manager
+│   │   ├── base.py             # Abstract base class
+│   │   ├── aws_secrets.py
+│   │   ├── vault.py
+│   │   └── onepassword.py
+│   ├── core/                   # Business logic, no CLI or I/O coupling
+│   │   ├── parser.py           # .env file parsing
+│   │   ├── diff.py             # Computing diffs between env sets
+│   │   └── reconciler.py
+│   └── config.py               # Config file loading (vessel.toml)
+├── tests/
+│   ├── unit/
+│   └── integration/
+├── pyproject.toml
+└── README.md
+```
+
+Key directories:
+- `adapters/` — each secret manager gets its own adapter implementing `base.SecretManagerAdapter`
+- `core/` — pure business logic with no I/O, fully unit-testable
+- `cli/` — thin wrappers that call core, handle output formatting
+
+---
+
+## Development Conventions
+
+### Naming
+
+- Files and directories: `snake_case`
+- Classes: `PascalCase`
+- Functions, variables: `snake_case`
+- Constants: `UPPER_SNAKE_CASE`
+- Type aliases: `PascalCase`
+
+### Code style
+
+- Full type annotations on all public functions — mypy strict mode must pass
+- Dataclasses for data containers — prefer `@dataclass(frozen=True)` for immutable structures
+- No global mutable state outside of config
+- Errors: define specific exception classes in `vessel/exceptions.py`, don't raise generic `Exception`
+- No `print()` in library code — use `typer.echo()` only in CLI layer, use the `logging` module in core
+
+### File conventions
+
+- Each adapter is fully self-contained in one file
+- Tests mirror the source structure: `vessel/core/parser.py` → `tests/unit/core/test_parser.py`
+- Integration tests require external services — they're in `tests/integration/` and skipped by default in CI
+
+### Patterns we use
+
+- **Adapter pattern:** All secret managers implement `SecretManagerAdapter`. CLI code never calls AWS/Vault/1Password SDKs directly.
+- **Result types:** Core functions return `Result[T, VesselError]` (using our thin wrapper in `core/result.py`) instead of raising exceptions in expected failure cases.
+- **Config loading:** Config is loaded once at startup into a `VesselConfig` object passed down explicitly — no global config object.
+
+---
+
+## DO NOT Do These Things
+
+- **Don't import CLI modules (`typer`, `click`) into `core/` or `adapters/`** — core must be testable without CLI dependencies
+- **Don't add boto3 calls outside of `adapters/aws_secrets.py`** — the adapter boundary is a hard separation
+- **Don't use `print()`** — use `typer.echo()` in CLI code, `logging` in library code. We support `--quiet` and `--json` output flags.
+- **Don't raise generic `Exception`** — raise a specific subclass from `vessel/exceptions.py`. If there's no good fit, add one.
+- **Don't mutate the config object** — `VesselConfig` is frozen. If you need to override something for a subcommand, pass it explicitly.
+- **Don't write synchronous HTTP calls** — we use httpx async throughout. If you need to call an API, do it in an async function.
+- **Don't break the adapter interface** — `SecretManagerAdapter` is public API. Adding required methods is a breaking change.
+
+---
+
+## Common Commands
+
+```bash
+# Development
+pip install -e ".[dev]"              # Install in editable mode with dev deps
+vessel --help                        # Run CLI in dev
+
+# Tests
+pytest                               # Run all unit tests (fast)
+pytest tests/unit/                   # Unit tests only
+pytest tests/integration/            # Integration tests (requires real credentials)
+pytest -x                            # Stop on first failure
+pytest --tb=short                    # Shorter tracebacks
+
+# Type checking / linting
+mypy vessel/                         # Type check
+ruff check vessel/ tests/            # Lint
+ruff format vessel/ tests/           # Format
+
+# Build
+hatch build                          # Build wheel + sdist
+```
+
+**Careful with:**
+- `pytest tests/integration/` — these make real API calls to AWS/Vault. They use credentials from your environment. Don't run in CI without proper credential setup.
+
+---
+
+## Architecture Notes
+
+### Adapter contract
+
+Every adapter must implement `SecretManagerAdapter` from `adapters/base.py`. The key methods are `get(key)`, `set(key, value)`, `delete(key)`, `list()`. Adapters are responsible for their own authentication — they read from environment variables or config, they don't receive credentials as arguments.
+
+### Diff and reconciliation
+
+The core workflow is: parse source → parse target → compute diff → confirm with user → apply. The diff (`core/diff.py`) is a pure data structure with no I/O. The reconciler (`core/reconciler.py`) applies the diff using the appropriate adapters. This separation means diffs are testable without touching any external service.
+
+### Known technical debt
+
+- The 1Password adapter uses the CLI (`op` binary) via subprocess instead of the SDK because the Python SDK was flaky when we wrote it. This means 1Password support requires `op` to be installed and authenticated.
+- Error messages are inconsistent across adapters. There's a tracking issue for this.
+
+---
+
+## External Services
+
+| Service | Purpose | Notes |
+|---------|---------|-------|
+| AWS Secrets Manager | Secret storage | Uses boto3. Credentials from environment (AWS_ACCESS_KEY_ID etc.) |
+| HashiCorp Vault | Secret storage | Uses hvac SDK. Token from VAULT_TOKEN env var |
+| 1Password | Secret storage | Uses `op` CLI binary — must be installed and signed in |
